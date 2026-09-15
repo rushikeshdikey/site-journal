@@ -1,0 +1,14 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "moduleResolution": "Bundler",
+    "module": "ESNext",
+    "outDir": "dist",
+    "types": ["node"],
+    "baseUrl": ".",
+    "paths": {
+      "@site-journal/common": ["../common/src/index.ts"]
+    }
+  },
+  "include": ["src/**/*", "prisma/**/*", "tests/**/*"]
+}

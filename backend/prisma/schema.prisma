@@ -1,0 +1,402 @@
+// Site Journal — Postgres schema.
+// See docs/DATABASE.md for rationale.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  // Used by `prisma migrate` — must be a direct (non-pooled) connection.
+  // On Supabase: the "Session mode" URL on port 5432.
+  // Local dev leaves it unset; Prisma falls back to `url`.
+  directUrl = env("DIRECT_URL")
+}
+
+// ============================================================================
+// Tenancy & identity
+// ============================================================================
+
+model Tenant {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  users            User[]
+  sites            Site[]
+  siteAssignments  SiteAssignment[]
+  materialItems    MaterialItem[]
+  dprs             DPRReport[]
+  labourEntries    LabourEntry[]
+  contractorBills  LabourContractorBill[]
+  materialTxns     MaterialTransaction[]
+  verifications    MaterialVerification[]
+  dprPhotos        DPRPhoto[]
+  machineryEntries MachineryEntry[]
+  auditLogs        AuditLog[]
+
+  @@map("tenants")
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  tenantId     String   @map("tenant_id") @db.Uuid
+  email        String
+  name         String
+  role         String
+  passwordHash String   @map("password_hash")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant           Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  refreshTokens    RefreshToken[]
+  siteAssignments  SiteAssignment[]
+  submittedDprs    DPRReport[]      @relation("submitted_by")
+  approvedDprs    DPRReport[]      @relation("approved_by")
+  labourEntries    LabourEntry[]
+  materialTxns     MaterialTransaction[]
+  dprPhotos        DPRPhoto[]
+  machineryEntries MachineryEntry[]
+  auditLogs        AuditLog[]
+
+  @@unique([tenantId, email])
+  @@index([email])
+  @@map("users")
+}
+
+model RefreshToken {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  tokenHash   String   @unique @map("token_hash")
+  ip          String?
+  userAgent   String?  @map("user_agent")
+  expiresAt   DateTime @map("expires_at") @db.Timestamptz(6)
+  revokedAt   DateTime? @map("revoked_at") @db.Timestamptz(6)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("refresh_tokens")
+}
+
+// ============================================================================
+// Sites
+// ============================================================================
+
+model Site {
+  id                 String   @id @default(uuid()) @db.Uuid
+  tenantId           String   @map("tenant_id") @db.Uuid
+  code               String
+  name               String
+  address            String?
+  budgetPaise        BigInt?  @map("budget_paise")
+  imprestLimitPaise  BigInt?  @map("imprest_limit_paise")
+  active             Boolean  @default(true)
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant           Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  assignments      SiteAssignment[]
+  dprs             DPRReport[]
+  labourEntries    LabourEntry[]
+  contractorBills  LabourContractorBill[]
+  materialTxns     MaterialTransaction[]
+  verifications    MaterialVerification[]
+  machineryEntries MachineryEntry[]
+
+  @@unique([tenantId, code])
+  @@map("sites")
+}
+
+model SiteAssignment {
+  id        String   @id @default(uuid()) @db.Uuid
+  tenantId  String   @map("tenant_id") @db.Uuid
+  siteId    String   @map("site_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  site   Site   @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([siteId, userId])
+  @@index([userId])
+  @@map("site_assignments")
+}
+
+// ============================================================================
+// Material catalog
+// ============================================================================
+
+model MaterialItem {
+  id              String   @id @default(uuid()) @db.Uuid
+  tenantId        String   @map("tenant_id") @db.Uuid
+  name            String
+  unit            String
+  varianceNormBps Int      @default(200) @map("variance_norm_bps")
+  active          Boolean  @default(true)
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant        Tenant                @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  txns          MaterialTransaction[]
+  verifications MaterialVerification[]
+
+  @@unique([tenantId, name])
+  @@map("material_items")
+}
+
+// ============================================================================
+// DPR — Daily Progress Report
+// ============================================================================
+
+model DPRReport {
+  id                       String   @id @default(uuid()) @db.Uuid
+  tenantId                 String   @map("tenant_id") @db.Uuid
+  siteId                   String   @map("site_id") @db.Uuid
+  date                     DateTime @db.Date
+  status                   String   @default("draft")
+  supervisorId             String   @map("supervisor_id") @db.Uuid
+  weather                  String?
+  workHoursLost            String?  @map("work_hours_lost")
+  photosUploaded           Boolean  @default(false) @map("photos_uploaded")
+  siteIssues               String?  @map("site_issues")
+  visitors                 String?
+  safetyIncidents          String?  @map("safety_incidents")
+  materialShortageNext3d   String?  @map("material_shortage_next_3d")
+  submittedAt              DateTime? @map("submitted_at") @db.Timestamptz(6)
+  approvedAt               DateTime? @map("approved_at") @db.Timestamptz(6)
+  approvedById             String?  @map("approved_by_id") @db.Uuid
+  rejectionReason          String?  @map("rejection_reason")
+  createdAt                DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant       Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  site         Site                   @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  supervisor   User                   @relation("submitted_by", fields: [supervisorId], references: [id])
+  approvedBy   User?                  @relation("approved_by", fields: [approvedById], references: [id])
+  progress     DPRWorkProgress[]
+  machinery    DPRMachinery[]
+  labourEntries LabourEntry[]
+  materialTxns MaterialTransaction[]
+  photos       DPRPhoto[]
+
+  @@unique([tenantId, siteId, date])
+  @@index([tenantId, siteId, status])
+  @@map("dpr_reports")
+}
+
+model DPRPhoto {
+  id           String   @id @default(uuid()) @db.Uuid
+  tenantId     String   @map("tenant_id") @db.Uuid
+  dprId        String   @map("dpr_id") @db.Uuid
+  storageKey   String   @map("storage_key")
+  url          String
+  contentType  String   @map("content_type")
+  caption      String?
+  lat          Decimal? @db.Decimal(10, 7)
+  lng          Decimal? @db.Decimal(10, 7)
+  capturedAt   DateTime? @map("captured_at") @db.Timestamptz(6)
+  uploadedById String   @map("uploaded_by_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  tenant     Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  dpr        DPRReport @relation(fields: [dprId], references: [id], onDelete: Cascade)
+  uploadedBy User      @relation(fields: [uploadedById], references: [id])
+
+  @@index([tenantId, dprId])
+  @@map("dpr_photos")
+}
+
+model DPRWorkProgress {
+  id          String   @id @default(uuid()) @db.Uuid
+  dprId       String   @map("dpr_id") @db.Uuid
+  activity    String
+  location    String?
+  unit        String?
+  plannedQty  Decimal  @default(0) @map("planned_qty") @db.Decimal(18, 4)
+  achievedQty Decimal  @default(0) @map("achieved_qty") @db.Decimal(18, 4)
+  remark      String?
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  dpr DPRReport @relation(fields: [dprId], references: [id], onDelete: Cascade)
+
+  @@index([dprId])
+  @@map("dpr_work_progress")
+}
+
+model DPRMachinery {
+  id          String   @id @default(uuid()) @db.Uuid
+  dprId       String   @map("dpr_id") @db.Uuid
+  machine     String
+  ownership   String
+  hoursWorked Decimal  @default(0) @map("hours_worked") @db.Decimal(18, 4)
+  idleHours   Decimal  @default(0) @map("idle_hours") @db.Decimal(18, 4)
+  dieselLtr   Decimal  @default(0) @map("diesel_ltr") @db.Decimal(18, 4)
+  remark      String?
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  dpr DPRReport @relation(fields: [dprId], references: [id], onDelete: Cascade)
+
+  @@index([dprId])
+  @@map("dpr_machinery")
+}
+
+// ============================================================================
+// Labour muster
+// ============================================================================
+
+model LabourEntry {
+  id            String   @id @default(uuid()) @db.Uuid
+  tenantId      String   @map("tenant_id") @db.Uuid
+  siteId        String   @map("site_id") @db.Uuid
+  dprId         String?  @map("dpr_id") @db.Uuid
+  date          DateTime @db.Date
+  category      String
+  source        String
+  count         Int
+  ratePaise     BigInt   @map("rate_paise")
+  amountPaise   BigInt   @map("amount_paise")
+  contractorName String? @map("contractor_name")
+  remark        String?
+  createdById   String   @map("created_by_id") @db.Uuid
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  tenant   Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  site     Site       @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  dpr      DPRReport? @relation(fields: [dprId], references: [id], onDelete: SetNull)
+  createdBy User      @relation(fields: [createdById], references: [id])
+
+  @@index([tenantId, siteId, date])
+  @@map("labour_entries")
+}
+
+model LabourContractorBill {
+  id           String   @id @default(uuid()) @db.Uuid
+  tenantId     String   @map("tenant_id") @db.Uuid
+  siteId       String   @map("site_id") @db.Uuid
+  billNo       String   @map("bill_no")
+  weekStart    DateTime @map("week_start") @db.Date
+  contractor   String
+  workItem     String   @map("work_item")
+  unit         String
+  qty          Decimal  @db.Decimal(18, 4)
+  ratePaise    BigInt   @map("rate_paise")
+  amountPaise  BigInt   @map("amount_paise")
+  measuredBy   String?  @map("measured_by")
+  certifiedBy  String?  @map("certified_by")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  site   Site   @relation(fields: [siteId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, siteId, billNo])
+  @@map("labour_contractor_bills")
+}
+
+// ============================================================================
+// Material transactions & verifications
+// ============================================================================
+
+model MaterialTransaction {
+  id                   String   @id @default(uuid()) @db.Uuid
+  tenantId             String   @map("tenant_id") @db.Uuid
+  siteId               String   @map("site_id") @db.Uuid
+  itemId               String   @map("item_id") @db.Uuid
+  dprId                String?  @map("dpr_id") @db.Uuid
+  date                 DateTime @db.Date
+  kind                 String
+  qty                  Decimal  @db.Decimal(18, 4)
+  vendor               String?
+  challanNo            String?  @map("challan_no")
+  activity             String?
+  transferPeerSiteId   String?  @map("transfer_peer_site_id") @db.Uuid
+  remark               String?
+  enteredById          String   @map("entered_by_id") @db.Uuid
+  createdAt            DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  tenant   Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  site     Site         @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  item     MaterialItem @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  dpr      DPRReport?   @relation(fields: [dprId], references: [id], onDelete: SetNull)
+  enteredBy User        @relation(fields: [enteredById], references: [id])
+
+  @@index([tenantId, siteId, itemId, date])
+  @@map("material_transactions")
+}
+
+model MaterialVerification {
+  id             String   @id @default(uuid()) @db.Uuid
+  tenantId       String   @map("tenant_id") @db.Uuid
+  siteId         String   @map("site_id") @db.Uuid
+  itemId         String   @map("item_id") @db.Uuid
+  date           DateTime @db.Date
+  bookQty        Decimal  @map("book_qty") @db.Decimal(18, 4)
+  physicalQty    Decimal  @map("physical_qty") @db.Decimal(18, 4)
+  variance       Decimal  @db.Decimal(18, 4)
+  varianceBps    Int      @map("variance_bps")
+  withinNorm     Boolean  @map("within_norm")
+  explanation    String?
+  countersigned  Boolean  @default(false)
+  verifiedById   String   @map("verified_by_id") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  tenant Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  site   Site         @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  item   MaterialItem @relation(fields: [itemId], references: [id], onDelete: Restrict)
+
+  @@index([tenantId, siteId, itemId, date])
+  @@map("material_verifications")
+}
+
+// ============================================================================
+// Machinery — daily equipment on site (independent of DPR)
+// ============================================================================
+
+model MachineryEntry {
+  id          String   @id @default(uuid()) @db.Uuid
+  tenantId    String   @map("tenant_id") @db.Uuid
+  siteId      String   @map("site_id") @db.Uuid
+  date        DateTime @db.Date
+  machine     String
+  ownership   String
+  hoursWorked Decimal  @default(0) @map("hours_worked") @db.Decimal(18, 4)
+  idleHours   Decimal  @default(0) @map("idle_hours") @db.Decimal(18, 4)
+  dieselLtr   Decimal  @default(0) @map("diesel_ltr") @db.Decimal(18, 4)
+  remark      String?
+  createdById String   @map("created_by_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  tenant    Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  site      Site   @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  createdBy User   @relation(fields: [createdById], references: [id])
+
+  @@index([tenantId, siteId, date])
+  @@map("machinery_entries")
+}
+
+// ============================================================================
+// Audit
+// ============================================================================
+
+model AuditLog {
+  id          String   @id @default(uuid()) @db.Uuid
+  tenantId    String   @map("tenant_id") @db.Uuid
+  actorId     String?  @map("actor_id") @db.Uuid
+  action      String
+  entityType  String   @map("entity_type")
+  entityId    String   @map("entity_id")
+  payload     Json?
+  ip          String?
+  userAgent   String?  @map("user_agent")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  actor  User?  @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, entityType, entityId])
+  @@map("audit_log")
+}

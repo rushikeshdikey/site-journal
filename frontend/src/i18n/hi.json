@@ -1,0 +1,132 @@
+{
+  "app": {
+    "name": "साइट जर्नल",
+    "tagline": "दैनिक साइट रिपोर्ट, लेबर मस्टर और मटीरियल रजिस्टर।"
+  },
+  "nav": {
+    "dashboard": "डैशबोर्ड",
+    "labour": "लेबर",
+    "materials": "मटीरियल",
+    "machinery": "मशीनरी",
+    "sites": "साइट्स",
+    "users": "उपयोगकर्ता",
+    "logout": "लॉग आउट"
+  },
+  "auth": {
+    "login": "लॉग इन",
+    "email": "ईमेल",
+    "password": "पासवर्ड",
+    "invalid": "गलत ईमेल या पासवर्ड",
+    "workingWith": "काम कर रहे हैं"
+  },
+  "common": {
+    "date": "तारीख",
+    "site": "साइट",
+    "cancel": "रद्द",
+    "save": "सेव",
+    "submit": "भेजें",
+    "approve": "स्वीकृत",
+    "reject": "अस्वीकृत",
+    "delete": "हटाएँ",
+    "add": "जोड़ें",
+    "remove": "हटाएँ",
+    "loading": "लोड हो रहा है…",
+    "empty": "अभी कुछ नहीं।",
+    "total": "कुल",
+    "status": "स्थिति",
+    "yes": "हाँ",
+    "no": "नहीं",
+    "back": "वापस",
+    "actions": "क्रियाएँ",
+    "error": "कुछ गलत हो गया।"
+  },
+  "dpr": {
+    "remark": "टिप्पणी"
+  },
+  "machinery": {
+    "title": "साइट पर मशीनरी",
+    "machine": "मशीन",
+    "ownership": "स्वामित्व",
+    "own": "स्वयं",
+    "hired": "किराए पर",
+    "hoursWorked": "घंटे",
+    "idleHours": "खाली",
+    "diesel": "डीजल (L)",
+    "addEntry": "मशीन जोड़ें",
+    "dayTotal": "आज का उपयोग"
+  },
+  "labour": {
+    "title": "लेबर मस्टर",
+    "category": "श्रेणी",
+    "source": "स्रोत",
+    "count": "संख्या",
+    "ratePerDay": "दैनिक दर (₹)",
+    "amount": "राशि (₹)",
+    "contractor": "ठेकेदार",
+    "departmental": "विभागीय",
+    "contractorLabour": "ठेकेदार",
+    "addEntry": "जोड़ें",
+    "todayTotal": "आज की लागत",
+    "categories": {
+      "mason": "राजमिस्त्री",
+      "helper": "हेल्पर",
+      "carpenter": "बढ़ई / शटरिंग",
+      "bar_bender": "बार बेंडर",
+      "machine_operator": "मशीन ऑपरेटर",
+      "other": "अन्य"
+    }
+  },
+  "material": {
+    "title": "मटीरियल रजिस्टर",
+    "item": "आइटम",
+    "unit": "यूनिट",
+    "vendor": "वेंडर",
+    "challan": "चालान नं.",
+    "qty": "मात्रा",
+    "activity": "किस कार्य के लिए",
+    "record": "प्रविष्टि",
+    "kind": {
+      "opening": "प्रारंभिक",
+      "receipt": "प्राप्त",
+      "consumption": "खपत",
+      "transfer_in": "अंतरण अंदर",
+      "transfer_out": "अंतरण बाहर",
+      "adjustment": "समायोजन"
+    },
+    "stock": "वर्तमान स्टॉक",
+    "opening": "प्रारंभ",
+    "received": "प्राप्त",
+    "consumed": "खपत",
+    "transferIn": "अंदर आया",
+    "transferOut": "बाहर गया",
+    "closing": "समापन",
+    "transferTitle": "साइटों के बीच अंतरण",
+    "fromSite": "स्रोत साइट",
+    "toSite": "गंतव्य साइट",
+    "transferChallan": "अंतरण चालान नं.",
+    "transfer": "अंतरण",
+    "transferHint": "दोनों साइटों पर एक साथ प्रविष्टि बनाता है।"
+  },
+  "sites": {
+    "title": "साइट्स",
+    "code": "साइट कोड",
+    "name": "नाम",
+    "address": "पता",
+    "budget": "बजट",
+    "imprest": "इम्प्रेस्ट",
+    "addSite": "साइट जोड़ें"
+  },
+  "users": {
+    "title": "उपयोगकर्ता",
+    "email": "ईमेल",
+    "name": "नाम",
+    "role": "भूमिका",
+    "password": "पासवर्ड",
+    "assignSites": "साइट्स असाइन",
+    "addUser": "उपयोगकर्ता जोड़ें",
+    "roles": {
+      "owner": "मालिक",
+      "supervisor": "सुपरवाइज़र"
+    }
+  }
+}

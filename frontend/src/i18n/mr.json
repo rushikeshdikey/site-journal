@@ -1,0 +1,132 @@
+{
+  "app": {
+    "name": "साइट जर्नल",
+    "tagline": "रोजची साइट रिपोर्ट, लेबर मस्टर आणि मटेरियल रजिस्टर."
+  },
+  "nav": {
+    "dashboard": "डॅशबोर्ड",
+    "labour": "लेबर",
+    "materials": "मटेरियल",
+    "machinery": "यंत्रसामग्री",
+    "sites": "साइट्स",
+    "users": "वापरकर्ते",
+    "logout": "लॉग आउट"
+  },
+  "auth": {
+    "login": "लॉग इन",
+    "email": "ईमेल",
+    "password": "पासवर्ड",
+    "invalid": "चुकीचा ईमेल किंवा पासवर्ड",
+    "workingWith": "कार्यरत"
+  },
+  "common": {
+    "date": "तारीख",
+    "site": "साइट",
+    "cancel": "रद्द",
+    "save": "सेव्ह",
+    "submit": "पाठवा",
+    "approve": "मंजूर",
+    "reject": "नाकारा",
+    "delete": "काढा",
+    "add": "जोडा",
+    "remove": "काढा",
+    "loading": "लोड होत आहे…",
+    "empty": "काहीच नाही.",
+    "total": "एकूण",
+    "status": "स्थिती",
+    "yes": "होय",
+    "no": "नाही",
+    "back": "मागे",
+    "actions": "क्रिया",
+    "error": "काही चूक झाली."
+  },
+  "dpr": {
+    "remark": "शेरा"
+  },
+  "machinery": {
+    "title": "साइटवरील यंत्रसामग्री",
+    "machine": "यंत्र",
+    "ownership": "मालकी",
+    "own": "स्वतःचे",
+    "hired": "भाड्याने",
+    "hoursWorked": "तास",
+    "idleHours": "रिकामे",
+    "diesel": "डिझेल (L)",
+    "addEntry": "यंत्र नोंदवा",
+    "dayTotal": "आजचा वापर"
+  },
+  "labour": {
+    "title": "लेबर मस्टर",
+    "category": "वर्ग",
+    "source": "स्रोत",
+    "count": "संख्या",
+    "ratePerDay": "दैनिक दर (₹)",
+    "amount": "रक्कम (₹)",
+    "contractor": "कंत्राटदार",
+    "departmental": "विभागीय",
+    "contractorLabour": "कंत्राटदार",
+    "addEntry": "जोडा",
+    "todayTotal": "आजचा खर्च",
+    "categories": {
+      "mason": "गवंडी",
+      "helper": "हेल्पर",
+      "carpenter": "सुतार / शटरिंग",
+      "bar_bender": "बार बेंडर",
+      "machine_operator": "यंत्र चालक",
+      "other": "इतर"
+    }
+  },
+  "material": {
+    "title": "मटेरियल रजिस्टर",
+    "item": "आयटम",
+    "unit": "युनिट",
+    "vendor": "विक्रेता",
+    "challan": "चलन क्र.",
+    "qty": "प्रमाण",
+    "activity": "कोणत्या कामासाठी",
+    "record": "नोंद",
+    "kind": {
+      "opening": "प्रारंभिक",
+      "receipt": "प्राप्त",
+      "consumption": "वापर",
+      "transfer_in": "बदली आत",
+      "transfer_out": "बदली बाहेर",
+      "adjustment": "समायोजन"
+    },
+    "stock": "सध्याचा स्टॉक",
+    "opening": "प्रारंभ",
+    "received": "प्राप्त",
+    "consumed": "वापर",
+    "transferIn": "आत आले",
+    "transferOut": "बाहेर गेले",
+    "closing": "समाप्ती",
+    "transferTitle": "साइटांमध्ये बदली",
+    "fromSite": "स्रोत साइट",
+    "toSite": "गंतव्य साइट",
+    "transferChallan": "बदली चलन क्र.",
+    "transfer": "बदली",
+    "transferHint": "दोन्ही साइटांवर एकाच वेळी नोंद तयार करते."
+  },
+  "sites": {
+    "title": "साइट्स",
+    "code": "साइट कोड",
+    "name": "नाव",
+    "address": "पत्ता",
+    "budget": "बजेट",
+    "imprest": "इम्प्रेस्ट",
+    "addSite": "साइट जोडा"
+  },
+  "users": {
+    "title": "वापरकर्ते",
+    "email": "ईमेल",
+    "name": "नाव",
+    "role": "भूमिका",
+    "password": "पासवर्ड",
+    "assignSites": "साइट्स नियुक्त",
+    "addUser": "वापरकर्ता जोडा",
+    "roles": {
+      "owner": "मालक",
+      "supervisor": "सुपरवायझर"
+    }
+  }
+}

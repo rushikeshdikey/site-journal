@@ -1,0 +1,132 @@
+{
+  "app": {
+    "name": "Site Journal",
+    "tagline": "Daily site journal, labour muster and material register."
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "labour": "Labour",
+    "materials": "Materials",
+    "machinery": "Machinery",
+    "sites": "Sites",
+    "users": "Users",
+    "logout": "Log out"
+  },
+  "auth": {
+    "login": "Log in",
+    "email": "Email",
+    "password": "Password",
+    "invalid": "Invalid email or password",
+    "workingWith": "Working with"
+  },
+  "common": {
+    "date": "Date",
+    "site": "Site",
+    "cancel": "Cancel",
+    "save": "Save",
+    "submit": "Submit",
+    "approve": "Approve",
+    "reject": "Reject",
+    "delete": "Delete",
+    "add": "Add",
+    "remove": "Remove",
+    "loading": "Loading…",
+    "empty": "Nothing here yet.",
+    "total": "Total",
+    "status": "Status",
+    "yes": "Yes",
+    "no": "No",
+    "back": "Back",
+    "actions": "Actions",
+    "error": "Something went wrong."
+  },
+  "dpr": {
+    "remark": "Remark"
+  },
+  "machinery": {
+    "title": "Machinery on site",
+    "machine": "Machine",
+    "ownership": "Ownership",
+    "own": "Own",
+    "hired": "Hired",
+    "hoursWorked": "Hours",
+    "idleHours": "Idle",
+    "diesel": "Diesel (L)",
+    "addEntry": "Log machinery",
+    "dayTotal": "Today's usage"
+  },
+  "labour": {
+    "title": "Labour muster",
+    "category": "Category",
+    "source": "Source",
+    "count": "Count",
+    "ratePerDay": "Rate/day (₹)",
+    "amount": "Amount (₹)",
+    "contractor": "Contractor",
+    "departmental": "Departmental",
+    "contractorLabour": "Contractor",
+    "addEntry": "Add labour",
+    "todayTotal": "Today's cost",
+    "categories": {
+      "mason": "Mason",
+      "helper": "Helper",
+      "carpenter": "Carpenter / Shuttering",
+      "bar_bender": "Bar bender",
+      "machine_operator": "Machine operator",
+      "other": "Other"
+    }
+  },
+  "material": {
+    "title": "Material register",
+    "item": "Item",
+    "unit": "Unit",
+    "vendor": "Vendor",
+    "challan": "Challan no.",
+    "qty": "Quantity",
+    "activity": "For activity",
+    "record": "Record movement",
+    "kind": {
+      "opening": "Opening",
+      "receipt": "Received",
+      "consumption": "Consumed",
+      "transfer_in": "Transfer in",
+      "transfer_out": "Transfer out",
+      "adjustment": "Adjustment"
+    },
+    "stock": "Current stock",
+    "opening": "Opening",
+    "received": "Received",
+    "consumed": "Consumed",
+    "transferIn": "Transfer in",
+    "transferOut": "Transfer out",
+    "closing": "Closing",
+    "transferTitle": "Transfer between sites",
+    "fromSite": "From site",
+    "toSite": "To site",
+    "transferChallan": "Transfer challan no.",
+    "transfer": "Transfer",
+    "transferHint": "Creates a matching entry on both sites, atomically."
+  },
+  "sites": {
+    "title": "Sites",
+    "code": "Site code",
+    "name": "Name",
+    "address": "Address",
+    "budget": "Budget",
+    "imprest": "Imprest",
+    "addSite": "Add site"
+  },
+  "users": {
+    "title": "Users & roles",
+    "email": "Email",
+    "name": "Name",
+    "role": "Role",
+    "password": "Password",
+    "assignSites": "Assign sites",
+    "addUser": "Add user",
+    "roles": {
+      "owner": "Owner",
+      "supervisor": "Supervisor"
+    }
+  }
+}
