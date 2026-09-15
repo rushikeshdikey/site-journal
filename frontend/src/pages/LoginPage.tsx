@@ -14,7 +14,8 @@ export function LoginPage() {
   const nav = useNavigate();
   const user = useAuthStore((s) => s.user);
   const login = useLogin();
-  const [email, setEmail] = useState('supervisor@anbuild.test');
+  // 10 digits, no country code — supervisor pilot login. Server normalizes.
+  const [phone, setPhone] = useState('9422100002');
   const [password, setPassword] = useState('supervisor123');
 
   if (user) return <Navigate to="/" replace />;
@@ -50,8 +51,13 @@ export function LoginPage() {
         <form
           onSubmit={(e) => {
             e.preventDefault();
+            const cleaned = phone.replace(/\D+/g, '').slice(-10);
+            if (cleaned.length !== 10) {
+              toast.error(t('auth.invalidPhone'));
+              return;
+            }
             login.mutate(
-              { email, password },
+              { phone: cleaned, password },
               {
                 onSuccess: () => nav('/', { replace: true }),
                 onError: () => toast.error(t('auth.invalid')),
@@ -60,14 +66,29 @@ export function LoginPage() {
           }}
           className="space-y-4"
         >
-          <Input
-            label={t('auth.email')}
-            type="email"
-            autoComplete="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
+          <label className="block space-y-1">
+            <span className="text-sm font-medium text-slate-700">{t('auth.mobile')}</span>
+            <div className="relative">
+              <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-500">
+                +91
+              </span>
+              <input
+                type="tel"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                autoComplete="tel"
+                required
+                maxLength={10}
+                value={phone}
+                onChange={(e) => setPhone(e.target.value.replace(/\D+/g, '').slice(0, 10))}
+                placeholder="9422100002"
+                className="field pl-12 tracking-wider"
+              />
+            </div>
+            <span className="block text-xs text-slate-500">
+              {t('auth.mobileHint')}
+            </span>
+          </label>
           <Input
             label={t('auth.password')}
             type="password"
@@ -76,15 +97,17 @@ export function LoginPage() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
-          <Button type="submit" block disabled={login.isPending}>
+          <Button type="submit" block disabled={login.isPending || phone.length !== 10}>
             {t('auth.login')}
           </Button>
         </form>
 
         <div className="rounded-lg bg-slate-50 p-3 text-xs text-slate-600">
           <div className="font-medium text-slate-700 mb-1">Seeded logins</div>
-          owner@anbuild.test / owner123<br />
-          supervisor@anbuild.test / supervisor123
+          <div className="tabular-nums">
+            Owner &nbsp;&nbsp;&nbsp;&nbsp;9422100001 / owner123<br />
+            Supervisor 9422100002 / supervisor123
+          </div>
         </div>
       </div>
     </div>

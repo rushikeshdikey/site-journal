@@ -18,7 +18,8 @@ export interface ApiError {
 }
 
 export interface AuthLoginBody {
-  email: string;
+  /** Any format — bare 10 digits, +91 prefix, spaces are fine. Server normalizes. */
+  phone: string;
   password: string;
 }
 export interface AuthLoginResponse {
@@ -41,7 +42,8 @@ export interface SiteListResponse {
 }
 
 export interface UserCreateBody {
-  email: string;
+  phone: string;
+  email?: string | null;
   name: string;
   role: Role;
   password: string;

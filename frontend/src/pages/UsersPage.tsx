@@ -20,6 +20,7 @@ export function UsersPage() {
   const create = useCreateUser();
   const update = useUpdateUser();
   const [editing, setEditing] = useState<User | null>(null);
+  const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [name, setName] = useState('');
   const [role, setRole] = useState<Role>('supervisor');
@@ -33,6 +34,15 @@ export function UsersPage() {
       <Card title={t('users.addUser')}>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Input label={t('users.name')} value={name} onChange={(e) => setName(e.target.value)} />
+          <Input
+            label={t('users.mobile')}
+            type="tel"
+            inputMode="numeric"
+            maxLength={10}
+            placeholder="9422100003"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value.replace(/\D+/g, '').slice(0, 10))}
+          />
           <Input label={t('users.email')} type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
           <Select label={t('users.role')} value={role} onChange={(e) => setRole(e.target.value as Role)}>
             {ROLES.map((r) => (
@@ -71,10 +81,22 @@ export function UsersPage() {
           block
           className="mt-4"
           onClick={async () => {
-            if (!name || !email || !password) return;
+            if (!name || !phone || !password) return;
+            if (phone.length !== 10) {
+              toast.error(t('auth.invalidPhone'));
+              return;
+            }
             try {
-              await create.mutateAsync({ name, email, role, password, siteIds: selectedSites });
+              await create.mutateAsync({
+                name,
+                phone,
+                email: email || null,
+                role,
+                password,
+                siteIds: selectedSites,
+              });
               setName('');
+              setPhone('');
               setEmail('');
               setPassword('');
               setSelectedSites([]);
@@ -100,7 +122,8 @@ export function UsersPage() {
               <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <div className="text-sm font-semibold">{u.name}</div>
-                  <div className="text-xs text-slate-500 truncate">{u.email}</div>
+                  <div className="text-xs text-slate-500 tabular-nums">{formatPhone(u.phone)}</div>
+                  {u.email && <div className="text-xs text-slate-400 truncate">{u.email}</div>}
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-700">
@@ -133,6 +156,11 @@ export function UsersPage() {
   );
 }
 
+function formatPhone(e164: string): string {
+  const m = /^\+91(\d{5})(\d{5})$/.exec(e164);
+  return m ? `+91 ${m[1]} ${m[2]}` : e164;
+}
+
 function EditUserModal({
   user,
   onClose,
@@ -141,17 +169,21 @@ function EditUserModal({
 }: {
   user: User | null;
   onClose: () => void;
-  onSave: (patch: { name?: string; role?: Role; password?: string }) => void;
+  onSave: (patch: { name?: string; phone?: string; email?: string | null; role?: Role; password?: string }) => void;
   isPending: boolean;
 }) {
   const { t } = useTranslation();
   const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
   const [role, setRole] = useState<Role>('supervisor');
   const [password, setPassword] = useState('');
 
   useEffect(() => {
     if (!user) return;
     setName(user.name);
+    setPhone(user.phone.replace(/^\+91/, ''));
+    setEmail(user.email ?? '');
     setRole(user.role);
     setPassword('');
   }, [user]);
@@ -160,7 +192,7 @@ function EditUserModal({
     <Modal
       open={!!user}
       onClose={onClose}
-      title={user?.email ?? ''}
+      title={user ? formatPhone(user.phone) : ''}
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>
@@ -168,11 +200,16 @@ function EditUserModal({
           </Button>
           <Button
             onClick={() => {
-              const patch: { name?: string; role?: Role; password?: string } = { name, role };
+              const patch: { name?: string; phone?: string; email?: string | null; role?: Role; password?: string } = {
+                name,
+                role,
+              };
+              if (phone && phone !== user?.phone.replace(/^\+91/, '')) patch.phone = phone;
+              if (email !== (user?.email ?? '')) patch.email = email || null;
               if (password) patch.password = password;
               onSave(patch);
             }}
-            disabled={isPending || !name.trim()}
+            disabled={isPending || !name.trim() || phone.length !== 10}
           >
             {t('common.save')}
           </Button>
@@ -181,6 +218,20 @@ function EditUserModal({
     >
       <div className="space-y-3">
         <Input label={t('users.name')} value={name} onChange={(e) => setName(e.target.value)} />
+        <Input
+          label={t('users.mobile')}
+          type="tel"
+          inputMode="numeric"
+          maxLength={10}
+          value={phone}
+          onChange={(e) => setPhone(e.target.value.replace(/\D+/g, '').slice(0, 10))}
+        />
+        <Input
+          label={t('users.email')}
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
         <Select label={t('users.role')} value={role} onChange={(e) => setRole(e.target.value as Role)}>
           {ROLES.map((r) => (
             <option key={r} value={r}>{t(`users.roles.${r}`)}</option>

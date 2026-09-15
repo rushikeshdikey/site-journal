@@ -2,6 +2,10 @@ import { prisma } from '../prisma.js';
 import type { Role } from '@site-journal/common';
 
 export const userRepo = {
+  findByPhone(phone: string) {
+    return prisma.user.findUnique({ where: { phone } });
+  },
+
   findByEmail(email: string) {
     return prisma.user.findFirst({ where: { email } });
   },
@@ -19,7 +23,8 @@ export const userRepo = {
 
   create(input: {
     tenantId: string;
-    email: string;
+    phone: string;
+    email?: string | null;
     name: string;
     role: Role;
     passwordHash: string;
@@ -29,7 +34,13 @@ export const userRepo = {
 
   update(
     id: string,
-    patch: { name?: string; role?: Role; passwordHash?: string },
+    patch: {
+      name?: string;
+      phone?: string;
+      email?: string | null;
+      role?: Role;
+      passwordHash?: string;
+    },
   ) {
     return prisma.user.update({ where: { id }, data: patch });
   },

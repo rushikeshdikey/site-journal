@@ -14,9 +14,12 @@
   },
   "auth": {
     "login": "Log in",
-    "email": "Email",
+    "mobile": "Mobile number",
+    "mobileHint": "10 digits, without +91",
+    "email": "Email (optional)",
     "password": "Password",
-    "invalid": "Invalid email or password",
+    "invalid": "Invalid mobile or password",
+    "invalidPhone": "Enter a valid 10-digit mobile number",
     "workingWith": "Working with"
   },
   "common": {
@@ -118,7 +121,8 @@
   },
   "users": {
     "title": "Users & roles",
-    "email": "Email",
+    "mobile": "Mobile number",
+    "email": "Email (optional)",
     "name": "Name",
     "role": "Role",
     "password": "Password",

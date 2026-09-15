@@ -25,9 +25,12 @@ export function prepareTestDb(): { url: string; dbName: string } {
   execSync(`createdb ${dbName}`, { stdio: 'inherit' });
 
   process.env.DATABASE_URL = url;
+  // Prisma requires DIRECT_URL for migrations (it's referenced in schema.prisma).
+  // Point both at the same test DB.
+  process.env.DIRECT_URL = url;
   execSync('pnpm exec prisma migrate deploy', {
     stdio: 'inherit',
-    env: { ...process.env, DATABASE_URL: url },
+    env: { ...process.env, DATABASE_URL: url, DIRECT_URL: url },
   });
 
   return { url, dbName };

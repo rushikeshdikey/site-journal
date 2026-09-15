@@ -21,8 +21,15 @@ async function main() {
   });
 
   const users = [
-    { email: 'owner@anbuild.test', name: 'Rakesh (Owner)', role: 'owner', password: 'owner123' },
     {
+      phone: '+919422100001',
+      email: 'owner@anbuild.test',
+      name: 'Rakesh (Owner)',
+      role: 'owner',
+      password: 'owner123',
+    },
+    {
+      phone: '+919422100002',
       email: 'supervisor@anbuild.test',
       name: 'Manoj (Supervisor)',
       role: 'supervisor',
@@ -30,9 +37,14 @@ async function main() {
     },
   ];
 
-  // Best-effort cleanup: remove the previously-seeded director user if it exists.
+  // Best-effort cleanup for legacy seeds (e.g. the removed site_director user).
   await prisma.user
-    .deleteMany({ where: { tenantId: tenant.id, email: 'director@anbuild.test' } })
+    .deleteMany({
+      where: {
+        tenantId: tenant.id,
+        email: { in: ['director@anbuild.test'] },
+      },
+    })
     .catch(() => {
       /* ignore */
     });
@@ -41,10 +53,16 @@ async function main() {
   for (const u of users) {
     const hash = await argon2.hash(u.password, argonOpts);
     const rec = await prisma.user.upsert({
-      where: { tenantId_email: { tenantId: tenant.id, email: u.email } },
-      update: { name: u.name, role: u.role, passwordHash: hash },
+      where: { phone: u.phone },
+      update: {
+        name: u.name,
+        role: u.role,
+        email: u.email,
+        passwordHash: hash,
+      },
       create: {
         tenantId: tenant.id,
+        phone: u.phone,
         email: u.email,
         name: u.name,
         role: u.role,
@@ -69,14 +87,13 @@ async function main() {
         code: s.code,
         name: s.name,
         address: s.address,
-        budgetPaise: 250_000_000_00n, // ₹2.5 Cr per site (paise)
+        budgetPaise: 250_000_000_00n,
         imprestLimitPaise: 25_000_00n,
       },
     });
     sites.push({ id: site.id, code: site.code });
   }
 
-  // Assign supervisor to BS-07 and BS-08.
   const supervisor = userRecords.find((u) => u.role === 'supervisor')!;
   for (const s of sites.slice(0, 2)) {
     await prisma.siteAssignment.upsert({
@@ -109,7 +126,6 @@ async function main() {
     });
   }
 
-  // Seed one opening-stock transaction per (site, item) so stock snapshots have data.
   const materialItems = await prisma.materialItem.findMany({ where: { tenantId: tenant.id } });
   const openingBySite: Record<string, Record<string, number>> = {
     'BS-07': {
@@ -134,7 +150,6 @@ async function main() {
     for (const it of materialItems) {
       const qty = map[it.name];
       if (!qty) continue;
-      // Delete any prior opening seed to keep this idempotent.
       await prisma.materialTransaction.deleteMany({
         where: {
           tenantId: tenant.id,
@@ -159,7 +174,13 @@ async function main() {
   }
 
   // eslint-disable-next-line no-console
-  console.log('✓ seed done — tenant %s, %d sites, %d users, %d items', tenant.name, sites.length, users.length, items.length);
+  console.log(
+    '✓ seed done — tenant %s, %d sites, %d users, %d items',
+    tenant.name,
+    sites.length,
+    users.length,
+    items.length,
+  );
 }
 
 main()

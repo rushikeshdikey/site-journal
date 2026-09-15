@@ -63,9 +63,11 @@ describe('Edit + delete flows', () => {
     const { prisma } = await import('../src/prisma.js');
     const argon2 = (await import('argon2')).default;
     const otherHash = await argon2.hash('otherpw1', { type: argon2.argon2id, memoryCost: 65536, timeCost: 3, parallelism: 4 });
+    const otherPhone = `+9199${Date.now().toString().slice(-8)}`;
     const other = await prisma.user.create({
       data: {
         tenantId: s.tenantId,
+        phone: otherPhone,
         email: `other-${Date.now()}@t.test`,
         name: 'Other Sup',
         role: 'supervisor',

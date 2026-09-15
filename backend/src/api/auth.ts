@@ -9,8 +9,10 @@ import { getSession } from '../plugins/auth-helpers.js';
 const REFRESH_COOKIE = 'sj_refresh';
 const REFRESH_MAX_AGE = 30 * 24 * 3600;
 
+// Any format is accepted here — the service normalizes and, on failure,
+// returns a generic "invalid credentials" without leaking format hints.
 const LoginBody = z.object({
-  email: z.string().email(),
+  phone: z.string().trim().min(1).max(30),
   password: z.string().min(1),
 });
 
@@ -23,7 +25,7 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
   app.post('/login', { config: AUTH_RATE }, async (req, reply) => {
     const body = LoginBody.parse(req.body);
     const { user, refreshTokenPlain, jwtPayload } = await authService.login(
-      body.email,
+      body.phone,
       body.password,
       req.ip,
       req.headers['user-agent'] as string | undefined,
@@ -100,7 +102,8 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
 function userDto(u: {
   id: string;
   tenantId: string;
-  email: string;
+  phone: string;
+  email: string | null;
   name: string;
   role: string;
   createdAt: Date;
@@ -108,6 +111,7 @@ function userDto(u: {
   return {
     id: u.id,
     tenantId: u.tenantId,
+    phone: u.phone,
     email: u.email,
     name: u.name,
     role: u.role,

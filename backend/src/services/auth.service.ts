@@ -1,14 +1,19 @@
 import { userRepo } from '../repositories/user.repo.js';
 import { refreshTokenRepo } from '../repositories/refresh-token.repo.js';
 import { hashPassword, newRefreshToken, sha256, verifyPassword } from '../lib/hash.js';
+import { normalizeIndianPhoneLoose } from '../lib/phone.js';
 import { Errors } from '../lib/errors.js';
 import type { Role } from '@site-journal/common';
 
 const REFRESH_TTL_MS = 30 * 24 * 3600 * 1000;
 
 export const authService = {
-  async login(email: string, password: string, ip?: string, userAgent?: string) {
-    const user = await userRepo.findByEmail(email);
+  async login(phoneInput: string, password: string, ip?: string, userAgent?: string) {
+    const phone = normalizeIndianPhoneLoose(phoneInput);
+    // Uniform "invalid credentials" — never leak whether the format was bad
+    // or the user simply doesn't exist.
+    if (!phone) throw Errors.unauthorized('invalid credentials');
+    const user = await userRepo.findByPhone(phone);
     if (!user) throw Errors.unauthorized('invalid credentials');
     const ok = await verifyPassword(user.passwordHash, password);
     if (!ok) throw Errors.unauthorized('invalid credentials');

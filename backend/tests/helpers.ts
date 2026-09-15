@@ -31,9 +31,12 @@ export async function seedTenant(app: FastifyInstance): Promise<Seeded> {
     argon2.hash('superpw1', argonOpts),
   ]);
 
+  const ownerPhone = randomIndianPhone();
+  const supPhone = randomIndianPhone();
   const owner = await prisma.user.create({
     data: {
       tenantId: tenant.id,
+      phone: ownerPhone,
       email: `owner-${tenant.id}@t.test`,
       name: 'Owner',
       role: 'owner',
@@ -43,6 +46,7 @@ export async function seedTenant(app: FastifyInstance): Promise<Seeded> {
   const supervisor = await prisma.user.create({
     data: {
       tenantId: tenant.id,
+      phone: supPhone,
       email: `sup-${tenant.id}@t.test`,
       name: 'Supervisor',
       role: 'supervisor',
@@ -108,4 +112,12 @@ export async function apiJson<T>(
 
 export function todayISO(): string {
   return new Date().toISOString().slice(0, 10);
+}
+
+/** Generate a unique +91XXXXXXXXXX starting with 9 for each test user. */
+function randomIndianPhone(): string {
+  const nineDigits = Math.floor(100_000_000 + Math.random() * 900_000_000)
+    .toString()
+    .padStart(9, '0');
+  return `+919${nineDigits}`;
 }

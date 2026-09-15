@@ -26,6 +26,7 @@ backend/prisma/*.db
 backend/prisma/*.db-journal
 backend/dist/
 common/dist/
+**/tsconfig.tsbuildinfo
 
 .vscode/
 .idea/

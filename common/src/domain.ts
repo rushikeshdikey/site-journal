@@ -16,7 +16,8 @@ export interface Tenant {
 export interface User {
   id: string;
   tenantId: string;
-  email: string;
+  phone: string;
+  email: string | null;
   name: string;
   role: Role;
   createdAt: string;
