@@ -35,10 +35,7 @@ export default defineConfig({
     },
   },
   build: {
-    // On Vercel we want the static output at the monorepo root so Vercel's
-    // outputDirectory (`dist`) finds it regardless of Root Directory setting.
-    // Locally + in Docker we keep the default `frontend/dist/`.
-    outDir: process.env.VERCEL ? '../dist' : 'dist',
+    outDir: 'dist',
     emptyOutDir: true,
   },
   server: {

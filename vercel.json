@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "NPM_CONFIG_PRODUCTION=false pnpm install --no-frozen-lockfile --prod=false",
-  "buildCommand": "pnpm --filter backend exec prisma generate && pnpm --filter frontend build",
+  "buildCommand": "pnpm --filter backend exec prisma generate && pnpm --filter frontend build && ( [ -d frontend/dist ] && rm -rf ./dist && cp -r frontend/dist ./dist || true )",
   "outputDirectory": "dist",
   "functions": {
     "api/index.ts": {
