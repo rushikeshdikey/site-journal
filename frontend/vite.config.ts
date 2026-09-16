@@ -34,6 +34,13 @@ export default defineConfig({
       '@site-journal/common': path.resolve(__dirname, '../common/src/index.ts'),
     },
   },
+  build: {
+    // On Vercel we want the static output at the monorepo root so Vercel's
+    // outputDirectory (`dist`) finds it regardless of Root Directory setting.
+    // Locally + in Docker we keep the default `frontend/dist/`.
+    outDir: process.env.VERCEL ? '../dist' : 'dist',
+    emptyOutDir: true,
+  },
   server: {
     port: 5173,
     proxy: {
