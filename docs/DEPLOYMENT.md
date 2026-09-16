@@ -1,5 +1,11 @@
 # Deployment — Vercel + Supabase
 
+> ⚠️ **Vercel auto-deploy tip**: after pushing to `main`, always confirm the
+> **Deployments** tab is building the actual latest commit. If Vercel is
+> rebuilding an old commit (from a "Redeploy" click), the fix from a newer
+> commit won't be applied. Trigger a fresh deploy or push another commit.
+
+
 The playbook to get Site Journal live for the first time. Once the pilot is
 past this stage, we should revisit the "known limits" section at the bottom.
 
